@@ -10,11 +10,14 @@ const client = new MongoClient(process.env.MONGODB_URI);
 //express: 
 const express = require("express");
 const app = express();
+const cors = require("cors");
+
+app.use(cors());
 app.use(express.json());
 
 //routes
 
-app.post("/save", async (res, req) => {
+app.post("/save", async (req, res) => {
 
     try {
         const detail = req.body;
@@ -23,7 +26,7 @@ app.post("/save", async (res, req) => {
         let contact = detail.con;
 
         let checkname = await table.findOne({ name: name });
-        if (!checkname) {
+        if (checkname) {
             return res.status(400).json({
                 message: "Already exist"
             })
@@ -62,7 +65,7 @@ app.post("/save", async (res, req) => {
 
     }
     catch (e) {
-        console.log(err);
+        console.log(e);
 
         res.status(500).json({
             message: "Internal Server Error"
@@ -76,9 +79,9 @@ app.get("/show/:name", async(req, res)=>{
     try{
         let name= req.params.name;
 
-        let res= await table.findOne({name:name});
+        let result= await table.findOne({name:name});
 
-        if(!res){
+        if(!result){
             return res.status(400).json({
                 message:"Not found"
             });
@@ -87,7 +90,7 @@ app.get("/show/:name", async(req, res)=>{
 
     }
     catch(e){
-        console.log(err);
+        console.log(e);
          res.status(500).json({
             message: "Internal Server Error"
         });
@@ -143,7 +146,7 @@ app.delete("/delete/:name", async(req, res)=>{
 
     }
     catch(e){
-      console.log(err);
+      console.log(e);
          res.status(500).json({
             message: "Internal Server Error"
         });  
@@ -167,9 +170,11 @@ async function startServer() {
       
 
        // Start server AFTER DB connection
-        app.listen(3000, () => {
-            console.log("Server running on port 3000");
-        });
+      const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+});
 
 
 
