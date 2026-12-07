@@ -18,7 +18,7 @@ app.use(express.json());
 //routes
 app.get("/fetchall", async(req, res)=>{
     try{
-        const all=await table.find({}).toArray();
+        const all=await table.find({}).sort({name:1}).toArray();
 
         res.status(200).json(all);
     }
