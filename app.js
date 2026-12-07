@@ -16,6 +16,20 @@ app.use(cors());
 app.use(express.json());
 
 //routes
+app.get("/fetchall", async(req, res)=>{
+    try{
+        const all=await table.find({}).toArray();
+
+        res.status(200).json(all);
+    }
+    catch(e){
+ console.log(e);
+
+        res.status(500).json({
+            message: "Internal Server Error"
+        });
+    }
+})
 
 app.post("/save", async (req, res) => {
 
